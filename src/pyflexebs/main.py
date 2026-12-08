@@ -1,4 +1,4 @@
-""" main.py """
+"""main.py"""
 
 import logging
 import os
@@ -78,8 +78,7 @@ def run():
                 logger.info("disregard: %s not in %s", p.fstype, ConfigAlgo.file_systems)
                 continue
             logger.info("checking %s %s %s", p.device, p.mountpoint, p.fstype)
-            if ConfigAlgo.watermark_max is not None \
-                    and psutil.disk_usage(p.mountpoint).percent >= ConfigAlgo.watermark_max:
+            if ConfigAlgo.watermark_max is not None and psutil.disk_usage(p.mountpoint).percent >= ConfigAlgo.watermark_max:
                 logger.info("max watermark detected at disk %s mountpoint %s", p.device, p.mountpoint)
                 logger.info("percent is %s", psutil.disk_usage(p.mountpoint).percent)
                 logger.info("total is %s", psutil.disk_usage(p.mountpoint).total)
@@ -104,7 +103,7 @@ def enlarge_volume(p: sdiskpart, device_to_volume: dict[str, Any], ec2: Any) -> 
     is_lvm = subprocess.check_output(f"lvs | grep {p.mountpoint[1:]} | wc -l", shell=True).decode().rstrip()
 
     if is_lvm != "0":
-        cmd = f"pvs | grep `lvs | grep {p.mountpoint[1:]}  | awk \"{{print $2}}\"` | awk \"{{print $1}}\" | tail -1"
+        cmd = f'pvs | grep `lvs | grep {p.mountpoint[1:]}  | awk "{{print $2}}"` | awk "{{print $1}}" | tail -1'
         device = subprocess.check_output(cmd, shell=True).decode().rstrip()
         device = normalize_device(device)
     else:
@@ -147,33 +146,48 @@ def enlarge_volume(p: sdiskpart, device_to_volume: dict[str, Any], ec2: Any) -> 
     # resize the file system
     logger.info("doing [%s] extension", p.fstype)
     if is_lvm != "0" and not ConfigAlgo.dryrun:
-        run_with_logger([
-            "blockdev",
-            "--rereadpt",
-            device,
-        ], logger=logger)
-        run_with_logger([
-            "pvresize",
-            device,
-        ], logger=logger)
-        run_with_logger([
-            "lvextend",
-            "-l",
-            "+95%FREE",
-            p.device,
-        ], logger=logger)
+        run_with_logger(
+            [
+                "blockdev",
+                "--rereadpt",
+                device,
+            ],
+            logger=logger,
+        )
+        run_with_logger(
+            [
+                "pvresize",
+                device,
+            ],
+            logger=logger,
+        )
+        run_with_logger(
+            [
+                "lvextend",
+                "-l",
+                "+95%FREE",
+                p.device,
+            ],
+            logger=logger,
+        )
 
     if p.fstype == "ext4" and not ConfigAlgo.dryrun:
-        run_with_logger([
-            "resize2fs",
-            p.device,
-        ], logger=logger)
+        run_with_logger(
+            [
+                "resize2fs",
+                p.device,
+            ],
+            logger=logger,
+        )
     if p.fstype == "xfs" and not ConfigAlgo.dryrun:
-        run_with_logger([
-            "xfs_growfs",
-            "-d",
-            p.mountpoint,
-        ], logger=logger)
+        run_with_logger(
+            [
+                "xfs_growfs",
+                "-d",
+                p.mountpoint,
+            ],
+            logger=logger,
+        )
 
 
 @register_endpoint(
@@ -270,21 +284,27 @@ def service_install() -> None:
     with os.fdopen(os.open(UNIT_FILE, os.O_WRONLY | os.O_CREAT, 0o644), "wt") as f:
         f.write(CONTENT.format(abs_path_to_program))
     os.umask(prev_mask)
-    subprocess.check_call([
-        "systemctl",
-        "daemon-reload",
-    ])
-    subprocess.check_call([
-        "systemctl",
-        "enable",
-        SERVICE_NAME,
-    ])
-    if ConfigControl.install_does_run:
-        subprocess.check_call([
+    subprocess.check_call(
+        [
             "systemctl",
-            "start",
+            "daemon-reload",
+        ]
+    )
+    subprocess.check_call(
+        [
+            "systemctl",
+            "enable",
             SERVICE_NAME,
-        ])
+        ]
+    )
+    if ConfigControl.install_does_run:
+        subprocess.check_call(
+            [
+                "systemctl",
+                "start",
+                SERVICE_NAME,
+            ]
+        )
     write_config(config_type=ConfigType.SYSTEM, config_format=ConfigFormat.JSON)
 
 
@@ -297,21 +317,27 @@ def service_uninstall() -> None:
     assert os.path.isdir(SYSTEMD_FOLDER), "systemd folder does not exist. What kind of linux is this?"
     assert os.path.isfile(UNIT_FILE), "you dont have the service installed"
     if ConfigControl.uninstall_does_kill:
-        subprocess.check_call([
+        subprocess.check_call(
+            [
+                "systemctl",
+                "stop",
+                SERVICE_NAME,
+            ]
+        )
+    subprocess.check_call(
+        [
             "systemctl",
-            "stop",
+            "disable",
             SERVICE_NAME,
-        ])
-    subprocess.check_call([
-        "systemctl",
-        "disable",
-        SERVICE_NAME,
-    ])
+        ]
+    )
     os.unlink(UNIT_FILE)
-    subprocess.check_call([
-        "systemctl",
-        "daemon-reload",
-    ])
+    subprocess.check_call(
+        [
+            "systemctl",
+            "daemon-reload",
+        ]
+    )
     rm_config_file(app_name=get_pytconf().app_name, config_type=ConfigType.SYSTEM, config_format=ConfigFormat.JSON)
 
 
@@ -323,11 +349,13 @@ def service_start() -> None:
     Start the service
     """
     check_root()
-    subprocess.check_call([
-        "systemctl",
-        "start",
-        SERVICE_NAME,
-    ])
+    subprocess.check_call(
+        [
+            "systemctl",
+            "start",
+            SERVICE_NAME,
+        ]
+    )
 
 
 @register_endpoint(
@@ -335,11 +363,13 @@ def service_start() -> None:
 )
 def service_stop() -> None:
     check_root()
-    subprocess.check_call([
-        "systemctl",
-        "stop",
-        SERVICE_NAME,
-    ])
+    subprocess.check_call(
+        [
+            "systemctl",
+            "stop",
+            SERVICE_NAME,
+        ]
+    )
 
 
 @register_endpoint(

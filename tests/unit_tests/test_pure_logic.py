@@ -28,9 +28,12 @@ class NormalizeDeviceTests(unittest.TestCase):
 
 class ConfigureProxyTests(unittest.TestCase):
     _KEYS = (
-        "http_proxy", "HTTP_PROXY",
-        "https_proxy", "HTTPS_PROXY",
-        "no_proxy", "NO_PROXY",
+        "http_proxy",
+        "HTTP_PROXY",
+        "https_proxy",
+        "HTTPS_PROXY",
+        "no_proxy",
+        "NO_PROXY",
     )
 
     @override

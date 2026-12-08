@@ -2,7 +2,6 @@
 All configurations
 """
 
-
 from pytconf import Config, ParamCreator
 
 
@@ -10,6 +9,7 @@ class ConfigAlgo(Config):
     """
     Parameters for interval monitors
     """
+
     interval = ParamCreator.create_int(
         default=60,
         help_string="interval to monitor",
@@ -48,6 +48,7 @@ class ConfigProxy(Config):
     """
     Configure proxy settings for the daemon
     """
+
     no_proxy = ParamCreator.create_str_or_none(
         default="localhost,169.254.169.254",
         help_string="what addresses to exempt from proxy",
@@ -66,6 +67,7 @@ class ConfigControl(Config):
     """
     Configure control of the daemon
     """
+
     daemonize = ParamCreator.create_bool(
         default=False,
         help_string="Should we daemonize?",
